@@ -85,13 +85,14 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     //Firebase
-    implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-crashlytics")
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-firestore")
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.firestore)
 
     //Mapbox
-    implementation("com.mapbox.maps:android-ndk27:11.36.0")
-    implementation("com.mapbox.extension:maps-compose-ndk27:11.36.0")
+    implementation(libs.android.ndk27)
+    implementation(libs.maps.compose.ndk27)
+    implementation(libs.place.autocomplete.ndk27)
 }
