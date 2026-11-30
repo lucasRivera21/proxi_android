@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +38,9 @@ fun CustomTextField(
     isPassword: Boolean = false,
     isError: Boolean = false,
     errorMessage: String = "",
+    containerColor: Color? = null,
+    textColor: Color? = null,
+    borderColor: Color? = null,
     onValueChange: (String) -> Unit = {}
 ) {
     var showPassword by remember { mutableStateOf(false) }
@@ -75,11 +79,13 @@ fun CustomTextField(
             maxLines = 1,
             modifier = modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = colorResource(R.color.border),
-                focusedBorderColor = colorResource(R.color.on_surface),
-                focusedTextColor = colorResource(R.color.on_surface),
-                unfocusedTextColor = colorResource(R.color.on_surface),
-                cursorColor = colorResource(R.color.on_surface)
+                unfocusedBorderColor = borderColor ?: colorResource(R.color.border),
+                focusedBorderColor = borderColor ?: colorResource(R.color.on_surface),
+                focusedTextColor = textColor ?: colorResource(R.color.on_surface),
+                unfocusedTextColor = textColor ?: colorResource(R.color.on_surface),
+                cursorColor = colorResource(R.color.on_surface),
+                unfocusedContainerColor = containerColor ?: Color.Unspecified,
+                focusedContainerColor = containerColor ?: Color.Unspecified
             ),
             shape = RoundedCornerShape(12.dp),
             placeholder = { Text(placeholder, color = colorResource(R.color.text_secondary)) },
