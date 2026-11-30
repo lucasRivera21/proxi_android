@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Proxi</string>
+
+    <!-- Terms -->
+    <string name="email">Mail</string>
+    <string name="email_placeholder">your@email.com</string>
+    <string name="password">Password</string>
+    <string name="name">Number</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="try_again_later">Please try again later.</string>
+
+    <!-- Errors -->
+    <string name="name_error">The name must be at least 4 characters long</string>
+    <string name="email_error">The email is invalid</string>
+    <string name="password_error">Password must be at least 8 characters long</string>
+
+    <!-- Login Screen -->
+    <string name="title_login">Reminders when you arrive at the right place</string>
+    <string name="login_button">Login</string>
+    <string name="login_footer">Don\'t have an account\?</string>
+    <string name="login_footer_link">Create Account</string>
+    <string name="login_invalid_credentials">Invalid credentials</string>
+    <string name="login_verify_credentials">Verify your email and password</string>
+
+    <!-- Register Screen -->
+    <string name="register_button">Create Account</string>
+    <string name="register_title">Save alerts by location in seconds</string>
+    <string name="register_footer">Already have an account\?</string>
+    <string name="register_footer_link">Log in</string>
+    <string name="email_already_exist">This email is already registered</string>
+</resources>
