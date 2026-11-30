@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,6 +11,11 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.lucasdev.proxi"
     compileSdk {
@@ -16,6 +23,11 @@ android {
     }
 
     defaultConfig {
+        resValue(
+            "string",
+            "mapbox_access_token",
+            localProps.getProperty("MAPBOX_ACCESS_TOKEN") ?: ""
+        )
         applicationId = "com.lucasdev.proxi"
         minSdk = 26
         targetSdk = 36
@@ -78,4 +90,8 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-firestore")
+
+    //Mapbox
+    implementation("com.mapbox.maps:android-ndk27:11.36.0")
+    implementation("com.mapbox.extension:maps-compose-ndk27:11.36.0")
 }

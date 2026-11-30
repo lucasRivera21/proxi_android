@@ -33,7 +33,7 @@ fun AppNavigation(paddingValues: PaddingValues) {
         }
 
         composable<MainRoute> {
-            MainScreen()
+            MainScreen(paddingValues)
         }
     }
 }
