@@ -16,8 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -93,8 +96,24 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
         ) {
             CustomTextField(
                 value = state.searchBarText,
-                containerColor = colorResource(R.color.primary_container),
-                borderColor = colorResource(R.color.primary)
+                containerColor = colorResource(R.color.surface),
+                borderColor = colorResource(R.color.surface),
+                modifier = Modifier.dropShadow(
+                    shape = RoundedCornerShape(16.dp),
+                    shadow = Shadow(
+                        radius = 10.dp,
+                        spread = 6.dp,
+                        color = Color(0x40000000),
+                        offset = DpOffset(x = 4.dp, 4.dp)
+                    )
+                ),
+                leftIcon = {
+                    Icon(
+                        Icons.Default.Search,
+                        contentDescription = "Icon Search",
+                        tint = colorResource(R.color.on_surface)
+                    )
+                }
             ) { value ->
                 vm.onEvent(event = MainEvent.OnChangeSearchBarText(value))
             }
