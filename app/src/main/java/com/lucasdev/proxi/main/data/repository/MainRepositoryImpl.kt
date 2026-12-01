@@ -4,17 +4,25 @@ import android.util.Log
 import com.lucasdev.proxi.main.data.mapper.toDomain
 import com.lucasdev.proxi.main.domain.model.SuggestionsResult
 import com.mapbox.search.autocomplete.PlaceAutocomplete
+import com.mapbox.search.autocomplete.PlaceAutocompleteSuggestion
 import javax.inject.Inject
 
 private const val TAG = "MainRepositoryImpl"
 
 class MainRepositoryImpl @Inject constructor(private val placeAutocomplete: PlaceAutocomplete) :
     MainRepository {
+    private var lastSuggestionList: MutableMap<String, PlaceAutocompleteSuggestion> = mutableMapOf()
+
     override suspend fun searchPlaceWithText(placeName: String): Result<List<SuggestionsResult>?> {
         return try {
             val result = placeAutocomplete.suggestions(placeName)
-            val suggestionList = result.value?.map { suggestion ->
-                suggestion.toDomain()
+
+            lastSuggestionList.clear()
+
+            val suggestionList = result.value?.mapIndexed { index, suggestion ->
+                val id = index.toString()
+                lastSuggestionList[id] = suggestion
+                suggestion.toDomain(id)
             }
             Result.success(suggestionList)
         } catch (e: Exception) {

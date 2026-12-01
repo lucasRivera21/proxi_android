@@ -1,22 +1,43 @@
 package com.lucasdev.proxi.main.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lucasdev.proxi.R
+import com.lucasdev.proxi.core.domain.model.UiState
 import com.lucasdev.proxi.core.presentation.components.CustomTextField
 import com.lucasdev.proxi.main.domain.model.MainEvent
+import com.lucasdev.proxi.main.domain.model.SuggestionsResult
 import com.mapbox.geojson.Point
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
@@ -67,7 +88,8 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
         Column(
             modifier = Modifier
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             CustomTextField(
                 value = state.searchBarText,
@@ -75,6 +97,105 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                 borderColor = colorResource(R.color.primary)
             ) { value ->
                 vm.onEvent(event = MainEvent.OnChangeSearchBarText(value))
+            }
+
+            when (state.searchBarUiState) {
+                //Error
+                is UiState.Error -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .dropShadow(
+                            shape = RoundedCornerShape(16.dp),
+                            shadow = Shadow(
+                                radius = 10.dp,
+                                spread = 6.dp,
+                                color = Color(0x40000000),
+                                offset = DpOffset(x = 4.dp, 4.dp)
+                            )
+                        )
+                        .background(colorResource(R.color.surface), RoundedCornerShape(16.dp))
+                        .padding(vertical = 24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Ocurrio un error inesperado, vuelve a intentarlo mas tarde")
+                }
+
+                UiState.Initial -> Unit
+
+                //Loading
+                UiState.Loading -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .dropShadow(
+                            shape = RoundedCornerShape(16.dp),
+                            shadow = Shadow(
+                                radius = 10.dp,
+                                spread = 6.dp,
+                                color = Color(0x40000000),
+                                offset = DpOffset(x = 4.dp, 4.dp)
+                            )
+                        )
+                        .background(colorResource(R.color.surface), RoundedCornerShape(16.dp))
+                        .padding(vertical = 24.dp),
+
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
+
+                //Success
+                is UiState.Success<*> -> {
+                    val data =
+                        (state.searchBarUiState as UiState.Success<List<SuggestionsResult>?>).data
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 300.dp)
+                            .dropShadow(
+                                shape = RoundedCornerShape(16.dp),
+                                shadow = Shadow(
+                                    radius = 10.dp,
+                                    spread = 6.dp,
+                                    color = Color(0x40000000),
+                                    offset = DpOffset(x = 4.dp, 4.dp)
+                                )
+                            )
+                            .background(
+                                colorResource(R.color.surface),
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (data.isNullOrEmpty()) {
+                            item {
+                                Text("No se ha encontrado resultados")
+                            }
+
+                            return@LazyColumn
+                        }
+                        items(items = data) { suggestion ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {}) {
+                                Text(
+                                    text = suggestion.name,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.W800
+                                )
+
+                                suggestion.address?.let { address ->
+                                    Text(text = address, fontSize = 12.sp)
+                                }
+                            }
+
+                            HorizontalDivider()
+                        }
+                    }
+                }
             }
         }
     }
