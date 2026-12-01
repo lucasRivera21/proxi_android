@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
@@ -48,6 +50,9 @@ import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportS
 @Composable
 fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val state by vm.state.collectAsState()
+
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Box(modifier = Modifier.fillMaxSize()) {
         MapboxMap(
@@ -98,6 +103,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                 value = state.searchBarText,
                 containerColor = colorResource(R.color.surface),
                 borderColor = colorResource(R.color.surface),
+                textColor = colorResource(R.color.on_surface),
                 modifier = Modifier.dropShadow(
                     shape = RoundedCornerShape(16.dp),
                     shadow = Shadow(
@@ -113,7 +119,17 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                         contentDescription = "Icon Search",
                         tint = colorResource(R.color.on_surface)
                     )
-                }
+                },
+                rightIcon = {
+                    if (state.isSearching) {
+                        CircularProgressIndicator(
+                            color = colorResource(R.color.primary),
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 1.dp
+                        )
+                    }
+                },
+                placeholder = "Buscar un lugar"
             ) { value ->
                 vm.onEvent(event = MainEvent.OnChangeSearchBarText(value))
             }
@@ -199,7 +215,11 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {}) {
+                                    .clickable {
+                                        focusManager.clearFocus()
+                                        keyboardController?.hide()
+                                        vm.onEvent(MainEvent.OnSelectSuggestionPlace(suggestion.id))
+                                    }) {
                                 Text(
                                     text = suggestion.name,
                                     fontSize = 18.sp,

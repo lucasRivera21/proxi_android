@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +42,7 @@ fun CustomTextField(
     textColor: Color? = null,
     borderColor: Color? = null,
     leftIcon: (@Composable () -> Unit)? = null,
+    rightIcon: (@Composable () -> Unit)? = null,
     onValueChange: (String) -> Unit = {}
 ) {
     var showPassword by remember { mutableStateOf(false) }
@@ -95,6 +95,10 @@ fun CustomTextField(
             visualTransformation = visualTransformation,
             leadingIcon = leftIcon,
             trailingIcon = {
+                if (rightIcon != null) {
+                    rightIcon()
+                    return@OutlinedTextField
+                }
                 if (isPassword) {
                     IconButton(onClick = {
                         showPassword = !showPassword

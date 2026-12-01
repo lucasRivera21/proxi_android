@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.lucasdev.proxi.core.domain.model.UiState
 import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.MainState
+import com.lucasdev.proxi.main.domain.use_case.GetPlaceSelectedUseCase
 import com.lucasdev.proxi.main.domain.use_case.GetPlaceWithTextUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +22,19 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val TAG = "MainViewModel"
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val getPlaceWithTextUseCase: GetPlaceWithTextUseCase) :
+class MainViewModel @Inject constructor(
+    private val getPlaceWithTextUseCase: GetPlaceWithTextUseCase,
+    private val getPlaceSelectedUseCase: GetPlaceSelectedUseCase
+) :
     ViewModel() {
     private val _state =
-        MutableStateFlow(MainState(searchBarText = "", searchBarUiState = UiState.Initial))
+        MutableStateFlow(
+            MainState(
+                searchBarText = "",
+                searchBarUiState = UiState.Initial,
+                isSearching = false
+            )
+        )
     val state = _state.asStateFlow()
 
     private var searchPlaceWithTextJob: Job? = null
@@ -32,6 +42,7 @@ class MainViewModel @Inject constructor(private val getPlaceWithTextUseCase: Get
     fun onEvent(event: MainEvent) {
         when (event) {
             is MainEvent.OnChangeSearchBarText -> onChangeSearchBarText(event.value)
+            is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(event.id)
         }
     }
 
@@ -65,5 +76,17 @@ class MainViewModel @Inject constructor(private val getPlaceWithTextUseCase: Get
             Log.d(TAG, "result: $result")
             _state.update { it.copy(searchBarUiState = UiState.Success(result.getOrNull())) }
         }
+    }
+
+    private fun onSelectSuggestionPlace(id: String) {
+        _state.update { it.copy(searchBarUiState = UiState.Initial, isSearching = true) }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = getPlaceSelectedUseCase.invoke(id)
+            Log.d(TAG, "result: $result")
+
+            _state.update { it.copy(isSearching = false) }
+        }
+
     }
 }
