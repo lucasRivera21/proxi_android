@@ -47,6 +47,8 @@ import com.mapbox.geojson.Point
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.plugin.animation.MapAnimationOptions
+import com.mapbox.maps.plugin.animation.MapAnimationOptions.Companion.mapAnimationOptions
 
 @Composable
 fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
@@ -228,8 +230,14 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                                                     center(
                                                         Point.fromLngLat(lng, lat)
                                                     )
-                                                    zoom(15.0)
+                                                    zoom(14.0)
                                                 },
+
+                                                animationOptions = mapAnimationOptions {
+                                                    duration(
+                                                        1500
+                                                    )
+                                                }
                                             )
                                         })
                                     }) {
