@@ -44,6 +44,7 @@ import com.lucasdev.proxi.core.presentation.components.CustomTextField
 import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.SuggestionsResult
 import com.mapbox.geojson.Point
+import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 
@@ -53,18 +54,19 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val mapViewPortState = rememberMapViewportState {
+        setCameraOptions {
+            zoom(2.0)
+            center(Point.fromLngLat(-98.0, 39.5))
+            pitch(0.0)
+            bearing(0.0)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         MapboxMap(
             Modifier.fillMaxSize(),
-            mapViewportState = rememberMapViewportState {
-                setCameraOptions {
-                    zoom(2.0)
-                    center(Point.fromLngLat(-98.0, 39.5))
-                    pitch(0.0)
-                    bearing(0.0)
-                }
-            },
+            mapViewportState = mapViewPortState,
             compass = {
                 Compass(
                     modifier = Modifier
@@ -218,7 +220,18 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                                     .clickable {
                                         focusManager.clearFocus()
                                         keyboardController?.hide()
-                                        vm.onEvent(MainEvent.OnSelectSuggestionPlace(suggestion.id))
+                                        vm.onEvent(MainEvent.OnSelectSuggestionPlace(suggestion.id) {
+                                            mapViewPortState.easeTo(
+                                                cameraOptions = cameraOptions {
+                                                    val lat = state.coordinateSelected!!.lat
+                                                    val lng = state.coordinateSelected!!.lng
+                                                    center(
+                                                        Point.fromLngLat(lng, lat)
+                                                    )
+                                                    zoom(15.0)
+                                                },
+                                            )
+                                        })
                                     }) {
                                 Text(
                                     text = suggestion.name,

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -32,7 +33,8 @@ class MainViewModel @Inject constructor(
             MainState(
                 searchBarText = "",
                 searchBarUiState = UiState.Initial,
-                isSearching = false
+                isSearching = false,
+                coordinateSelected = null
             )
         )
     val state = _state.asStateFlow()
@@ -42,7 +44,10 @@ class MainViewModel @Inject constructor(
     fun onEvent(event: MainEvent) {
         when (event) {
             is MainEvent.OnChangeSearchBarText -> onChangeSearchBarText(event.value)
-            is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(event.id)
+            is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(
+                event.id,
+                event.onFinishSearch
+            )
         }
     }
 
@@ -78,14 +83,28 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun onSelectSuggestionPlace(id: String) {
+    private fun onSelectSuggestionPlace(id: String, onFinishSearch: () -> Unit) {
         _state.update { it.copy(searchBarUiState = UiState.Initial, isSearching = true) }
 
         viewModelScope.launch(Dispatchers.IO) {
             val result = getPlaceSelectedUseCase.invoke(id)
             Log.d(TAG, "result: $result")
+            if (result.isFailure) {
+                _state.update { it.copy(isSearching = false) }
+                return@launch
+            }
 
-            _state.update { it.copy(isSearching = false) }
+            val coordinate = result.getOrNull()?.coordinate
+
+            if (coordinate == null) {
+                _state.update { it.copy(isSearching = false) }
+                return@launch
+            }
+
+            _state.update { it.copy(isSearching = false, coordinateSelected = coordinate) }
+            withContext(Dispatchers.Main) {
+                onFinishSearch()
+            }
         }
 
     }
