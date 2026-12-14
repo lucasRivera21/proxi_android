@@ -95,4 +95,5 @@ dependencies {
     implementation(libs.android.ndk27)
     implementation(libs.maps.compose.ndk27)
     implementation(libs.place.autocomplete.ndk27)
+    implementation(libs.mapbox.sdk.turf)
 }

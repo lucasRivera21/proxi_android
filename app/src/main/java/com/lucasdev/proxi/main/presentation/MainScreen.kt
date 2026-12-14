@@ -27,11 +27,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
@@ -51,11 +53,18 @@ import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.PolygonAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 import com.mapbox.maps.plugin.animation.MapAnimationOptions.Companion.mapAnimationOptions
+import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotation
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.plugin.gestures.OnMapLongClickListener
+import com.mapbox.turf.TurfConstants
+import com.mapbox.turf.TurfTransformation
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -65,6 +74,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val state by vm.state.collectAsState()
 
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val mapViewPortState = rememberMapViewportState {
         setCameraOptions {
@@ -143,7 +153,25 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             if (state.coordinateSelected != null) {
                 val lng = state.coordinateSelected!!.lng
                 val lat = state.coordinateSelected!!.lat
-                PointAnnotation(point = Point.fromLngLat(lng, lat)) {
+                val point = Point.fromLngLat(lng, lat)
+                val circle = remember(point) {
+                    TurfTransformation.circle(point, 500.0, 64, TurfConstants.UNIT_METERS)
+                        .coordinates()
+                }
+
+                // Circle
+                PolygonAnnotation(points = circle) {
+                    fillColor = Color(context.getColor(R.color.primary))
+                    fillOpacity = 0.2
+                    fillOutlineColor = Color(context.getColor(R.color.primary))
+                }
+                PolylineAnnotation(points = circle.first()) {
+                    lineColor = Color(context.getColor(R.color.primary))
+                    lineWidth = 2.0
+                }
+
+                // Map Icon
+                PointAnnotation(point = point) {
                     iconImage = marker
                     iconSize = 1.5
                     iconAnchor = IconAnchor.BOTTOM
