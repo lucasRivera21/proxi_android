@@ -3,11 +3,13 @@ package com.lucasdev.proxi.main.presentation
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lucasdev.proxi.core.domain.model.Coordinate
 import com.lucasdev.proxi.core.domain.model.UiState
 import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.MainState
 import com.lucasdev.proxi.main.domain.use_case.GetPlaceSelectedUseCase
 import com.lucasdev.proxi.main.domain.use_case.GetPlaceWithTextUseCase
+import com.mapbox.geojson.Point
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -44,12 +45,9 @@ class MainViewModel @Inject constructor(
     fun onEvent(event: MainEvent) {
         when (event) {
             is MainEvent.OnChangeSearchBarText -> onChangeSearchBarText(event.value)
-            is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(
-                event.id,
-                event.onFinishSearch
-            )
-
+            is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(event.id)
             MainEvent.OnClearMap -> onClearMap()
+            is MainEvent.OnSelectPlaceInMap -> onSelectPlaceInMap(event.point)
         }
     }
 
@@ -85,7 +83,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun onSelectSuggestionPlace(id: String, onFinishSearch: () -> Unit) {
+    private fun onSelectSuggestionPlace(id: String) {
         _state.update { it.copy(searchBarUiState = UiState.Initial, isSearching = true) }
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -104,9 +102,17 @@ class MainViewModel @Inject constructor(
             }
 
             _state.update { it.copy(isSearching = false, coordinateSelected = coordinate) }
-            withContext(Dispatchers.Main) {
-                onFinishSearch()
-            }
+        }
+    }
+
+    private fun onSelectPlaceInMap(point: Point) {
+        _state.update {
+            it.copy(
+                coordinateSelected = Coordinate(
+                    lat = point.latitude(),
+                    lng = point.longitude()
+                )
+            )
         }
     }
 

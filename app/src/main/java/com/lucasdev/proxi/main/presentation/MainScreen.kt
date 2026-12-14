@@ -24,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,9 @@ import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 import com.mapbox.maps.plugin.animation.MapAnimationOptions.Companion.mapAnimationOptions
+import com.mapbox.maps.plugin.gestures.OnMapLongClickListener
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(MapboxExperimental::class)
 @Composable
@@ -74,9 +78,31 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val marker =
         rememberIconImage(key = "map-pin", painter = painterResource(R.drawable.ic_location))
 
-    BackHandler(enabled = state.searchBarText.isNotEmpty()) {
+    BackHandler(enabled = state.coordinateSelected != null) {
         focusManager.clearFocus()
         vm.onEvent(MainEvent.OnClearMap)
+    }
+
+    LaunchedEffect(state.coordinateSelected) {
+        if (state.coordinateSelected == null) return@LaunchedEffect
+
+        mapViewPortState.easeTo(
+            cameraOptions = cameraOptions {
+                val lat = state.coordinateSelected!!.lat
+                val lng = state.coordinateSelected!!.lng
+                center(
+                    Point.fromLngLat(lng, lat)
+                )
+                zoom(14.0)
+            },
+
+            animationOptions = mapAnimationOptions {
+                duration(
+                    1500
+                )
+                delay(500.milliseconds)
+            }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -109,6 +135,10 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             },
             attribution = {},
             scaleBar = {},
+            onMapLongClickListener = OnMapLongClickListener { point ->
+                vm.onEvent(MainEvent.OnSelectPlaceInMap(point))
+                true
+            }
         ) {
             if (state.coordinateSelected != null) {
                 val lng = state.coordinateSelected!!.lng
@@ -246,24 +276,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                                     .clickable {
                                         focusManager.clearFocus()
                                         keyboardController?.hide()
-                                        vm.onEvent(MainEvent.OnSelectSuggestionPlace(suggestion.id) {
-                                            mapViewPortState.easeTo(
-                                                cameraOptions = cameraOptions {
-                                                    val lat = state.coordinateSelected!!.lat
-                                                    val lng = state.coordinateSelected!!.lng
-                                                    center(
-                                                        Point.fromLngLat(lng, lat)
-                                                    )
-                                                    zoom(14.0)
-                                                },
-
-                                                animationOptions = mapAnimationOptions {
-                                                    duration(
-                                                        1500
-                                                    )
-                                                }
-                                            )
-                                        })
+                                        vm.onEvent(MainEvent.OnSelectSuggestionPlace(suggestion.id))
                                     }) {
                                 Text(
                                     text = suggestion.name,
