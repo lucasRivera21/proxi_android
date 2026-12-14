@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -44,12 +45,16 @@ import com.lucasdev.proxi.core.presentation.components.CustomTextField
 import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.SuggestionsResult
 import com.mapbox.geojson.Point
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
-import com.mapbox.maps.plugin.animation.MapAnimationOptions
+import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
+import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 import com.mapbox.maps.plugin.animation.MapAnimationOptions.Companion.mapAnimationOptions
 
+@OptIn(MapboxExperimental::class)
 @Composable
 fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val state by vm.state.collectAsState()
@@ -64,6 +69,9 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             bearing(0.0)
         }
     }
+
+    val marker =
+        rememberIconImage(key = "map-pin", painter = painterResource(R.drawable.ic_location))
 
     Box(modifier = Modifier.fillMaxSize()) {
         MapboxMap(
@@ -95,7 +103,17 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             },
             attribution = {},
             scaleBar = {},
-        )
+        ) {
+            val lng = state.coordinateSelected?.lng
+            val lat = state.coordinateSelected?.lat
+            if (lng != null && lat != null) {
+                PointAnnotation(point = Point.fromLngLat(lng, lat)) {
+                    iconImage = marker
+                    iconSize = 1.5
+                    iconAnchor = IconAnchor.BOTTOM
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
