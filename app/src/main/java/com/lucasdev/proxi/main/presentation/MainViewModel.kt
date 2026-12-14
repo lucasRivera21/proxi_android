@@ -117,6 +117,6 @@ class MainViewModel @Inject constructor(
     }
 
     private fun onClearMap() {
-        _state.update { it.copy(searchBarText = "", coordinateSelected = null) }
+        _state.update { it.copy(searchBarText = "", coordinateSelected = null, searchBarUiState = UiState.Initial) }
     }
 }

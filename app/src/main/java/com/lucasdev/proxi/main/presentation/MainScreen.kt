@@ -48,20 +48,18 @@ import com.lucasdev.proxi.core.domain.model.UiState
 import com.lucasdev.proxi.core.presentation.components.CustomTextField
 import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.SuggestionsResult
+import com.lucasdev.proxi.main.presentation.components.RangeCard
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
-import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PolygonAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 import com.mapbox.maps.plugin.animation.MapAnimationOptions.Companion.mapAnimationOptions
-import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotation
-import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.plugin.gestures.OnMapLongClickListener
 import com.mapbox.turf.TurfConstants
 import com.mapbox.turf.TurfTransformation
@@ -88,7 +86,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val marker =
         rememberIconImage(key = "map-pin", painter = painterResource(R.drawable.ic_location))
 
-    BackHandler(enabled = state.coordinateSelected != null) {
+    BackHandler(enabled = state.coordinateSelected != null || state.searchBarText.isNotEmpty()) {
         focusManager.clearFocus()
         vm.onEvent(MainEvent.OnClearMap)
     }
@@ -140,7 +138,6 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                             ),
                             bottom = paddingValues.calculateBottomPadding()
                         )
-                        .padding(bottom = 4.dp)
                 )
             },
             attribution = {},
@@ -179,6 +176,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             }
         }
 
+        // Search Location
         Column(
             modifier = Modifier
                 .padding(paddingValues)
@@ -309,11 +307,16 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                                 Text(
                                     text = suggestion.name,
                                     fontSize = 18.sp,
-                                    fontWeight = FontWeight.W800
+                                    fontWeight = FontWeight.W800,
+                                    color = colorResource(R.color.on_surface)
                                 )
 
                                 suggestion.address?.let { address ->
-                                    Text(text = address, fontSize = 12.sp)
+                                    Text(
+                                        text = address,
+                                        fontSize = 12.sp,
+                                        color = colorResource(R.color.on_surface)
+                                    )
                                 }
                             }
 
@@ -322,6 +325,17 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                     }
                 }
             }
+        }
+
+        //RangeCard
+        if (state.coordinateSelected != null) {
+            RangeCard(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(paddingValues)
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            )
+
         }
     }
 }
