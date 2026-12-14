@@ -6,4 +6,6 @@ sealed class MainEvent {
         val id: String,
         val onFinishSearch: () -> Unit
     ) : MainEvent()
+
+    data object OnClearMap : MainEvent()
 }

@@ -1,5 +1,6 @@
 package com.lucasdev.proxi.main.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,6 +74,11 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
     val marker =
         rememberIconImage(key = "map-pin", painter = painterResource(R.drawable.ic_location))
 
+    BackHandler(enabled = state.searchBarText.isNotEmpty()) {
+        focusManager.clearFocus()
+        vm.onEvent(MainEvent.OnClearMap)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         MapboxMap(
             Modifier.fillMaxSize(),
@@ -104,9 +110,9 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
             attribution = {},
             scaleBar = {},
         ) {
-            val lng = state.coordinateSelected?.lng
-            val lat = state.coordinateSelected?.lat
-            if (lng != null && lat != null) {
+            if (state.coordinateSelected != null) {
+                val lng = state.coordinateSelected!!.lng
+                val lat = state.coordinateSelected!!.lat
                 PointAnnotation(point = Point.fromLngLat(lng, lat)) {
                     iconImage = marker
                     iconSize = 1.5

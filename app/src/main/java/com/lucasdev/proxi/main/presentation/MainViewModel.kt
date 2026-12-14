@@ -48,6 +48,8 @@ class MainViewModel @Inject constructor(
                 event.id,
                 event.onFinishSearch
             )
+
+            MainEvent.OnClearMap -> onClearMap()
         }
     }
 
@@ -106,6 +108,9 @@ class MainViewModel @Inject constructor(
                 onFinishSearch()
             }
         }
+    }
 
+    private fun onClearMap() {
+        _state.update { it.copy(searchBarText = "", coordinateSelected = null) }
     }
 }
