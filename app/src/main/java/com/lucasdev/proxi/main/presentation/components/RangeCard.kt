@@ -11,10 +11,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -31,9 +27,7 @@ import kotlin.math.roundToInt
 
 
 @Composable
-fun RangeCard(modifier: Modifier) {
-    var sliderPosition by remember { mutableFloatStateOf(500f) }
-
+fun RangeCard(modifier: Modifier, radius: Float, onValueChange: (Float) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
@@ -63,14 +57,26 @@ fun RangeCard(modifier: Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Rango de notificacion", color = colorResource(R.color.on_surface), fontSize = 16.sp)
+                Text(
+                    "Rango de notificacion",
+                    color = colorResource(R.color.on_surface),
+                    fontSize = 16.sp
+                )
 
-                Text("${sliderPosition.toInt()} m", color = colorResource(R.color.primary), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "${radius.toInt()} m",
+                    color = colorResource(R.color.primary),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Slider(
-                value = sliderPosition,
-                onValueChange = { sliderPosition = (it / 100f).roundToInt() * 100f },
+                value = radius,
+                onValueChange = {
+                    val value = (it / 100f).roundToInt() * 100f
+                    onValueChange(value)
+                },
                 valueRange = 100f..5000f,
                 colors = SliderDefaults.colors(
                     thumbColor = colorResource(R.color.primary),
