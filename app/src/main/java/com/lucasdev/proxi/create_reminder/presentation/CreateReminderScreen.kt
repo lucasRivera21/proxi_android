@@ -17,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
@@ -28,6 +30,8 @@ import androidx.navigation.NavHostController
 import com.lucasdev.proxi.R
 import com.lucasdev.proxi.core.presentation.components.CustomButton
 import com.lucasdev.proxi.core.presentation.components.CustomTextField
+import com.lucasdev.proxi.create_reminder.domain.models.CreateReminderEvent
+import com.lucasdev.proxi.create_reminder.domain.models.CreateReminderState
 import kotlin.math.roundToInt
 
 @Composable
@@ -38,6 +42,8 @@ fun CreateReminderScreen(
     placeName: String?,
     radius: Float
 ) {
+    val state by vm.state.collectAsState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -49,7 +55,13 @@ fun CreateReminderScreen(
 
         Spacer(Modifier.size(24.dp))
 
-        Body(modifier = Modifier.weight(1f), placeName = placeName, radius = radius)
+        Body(
+            modifier = Modifier.weight(1f),
+            placeName = placeName,
+            radius = radius,
+            state = state,
+            onTitleChange = { vm.onEvent(CreateReminderEvent.OnChangeTitle(it)) },
+            onDescriptionChange = { vm.onEvent(CreateReminderEvent.OnChangeDescription(it)) })
 
         CustomButton(text = "Guardar recordatorio") { }
     }
@@ -81,7 +93,14 @@ private fun Header(onBack: () -> Unit) {
 }
 
 @Composable
-private fun Body(modifier: Modifier, placeName: String?, radius: Float) {
+private fun Body(
+    modifier: Modifier,
+    placeName: String?,
+    radius: Float,
+    state: CreateReminderState,
+    onTitleChange: (String) -> Unit = {},
+    onDescriptionChange: (String) -> Unit = {}
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
         Row(
             modifier = Modifier
@@ -120,8 +139,16 @@ private fun Body(modifier: Modifier, placeName: String?, radius: Float) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            CustomTextField(label = "Titulo") { }
-            CustomTextField(label = "Descripción", modifier = Modifier.height(150.dp)) { }
+            CustomTextField(label = "Titulo", value = state.title) {
+                onTitleChange(it)
+            }
+            CustomTextField(
+                label = "Descripción",
+                modifier = Modifier.height(150.dp),
+                value = state.description, maxLines = Int.MAX_VALUE
+            ) {
+                onDescriptionChange(it)
+            }
         }
     }
 }

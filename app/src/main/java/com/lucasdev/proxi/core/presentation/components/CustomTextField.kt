@@ -41,6 +41,7 @@ fun CustomTextField(
     containerColor: Color? = null,
     textColor: Color? = null,
     borderColor: Color? = null,
+    maxLines: Int = 1,
     leftIcon: (@Composable () -> Unit)? = null,
     rightIcon: (@Composable () -> Unit)? = null,
     onValueChange: (String) -> Unit = {}
@@ -78,7 +79,7 @@ fun CustomTextField(
                 }
             },
             onValueChange = onValueChange,
-            maxLines = 1,
+            maxLines = maxLines,
             modifier = modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = borderColor ?: colorResource(R.color.border),
