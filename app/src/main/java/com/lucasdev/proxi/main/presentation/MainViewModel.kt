@@ -35,7 +35,9 @@ class MainViewModel @Inject constructor(
                 searchBarText = "",
                 searchBarUiState = UiState.Initial,
                 isSearching = false,
-                coordinateSelected = null
+                placeName = null,
+                coordinateSelected = null,
+                radius = 500f
             )
         )
     val state = _state.asStateFlow()
@@ -48,6 +50,7 @@ class MainViewModel @Inject constructor(
             is MainEvent.OnSelectSuggestionPlace -> onSelectSuggestionPlace(event.id)
             MainEvent.OnClearMap -> onClearMap()
             is MainEvent.OnSelectPlaceInMap -> onSelectPlaceInMap(event.point)
+            is MainEvent.OnChangeRadius -> onChangeRadius(event.value)
         }
     }
 
@@ -95,13 +98,20 @@ class MainViewModel @Inject constructor(
             }
 
             val coordinate = result.getOrNull()?.coordinate
+            val placeName = result.getOrNull()?.name
 
             if (coordinate == null) {
                 _state.update { it.copy(isSearching = false) }
                 return@launch
             }
 
-            _state.update { it.copy(isSearching = false, coordinateSelected = coordinate) }
+            _state.update {
+                it.copy(
+                    isSearching = false,
+                    coordinateSelected = coordinate,
+                    placeName = placeName
+                )
+            }
         }
     }
 
@@ -116,7 +126,17 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private fun onChangeRadius(value: Float) {
+        _state.update { it.copy(radius = value) }
+    }
+
     private fun onClearMap() {
-        _state.update { it.copy(searchBarText = "", coordinateSelected = null, searchBarUiState = UiState.Initial) }
+        _state.update {
+            it.copy(
+                searchBarText = "",
+                coordinateSelected = null,
+                searchBarUiState = UiState.Initial
+            )
+        }
     }
 }

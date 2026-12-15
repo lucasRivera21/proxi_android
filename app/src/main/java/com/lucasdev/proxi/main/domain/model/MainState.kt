@@ -7,5 +7,7 @@ data class MainState(
     val searchBarText: String,
     val searchBarUiState: UiState,
     val isSearching: Boolean,
-    val coordinateSelected: Coordinate?
+    val placeName: String?,
+    val coordinateSelected: Coordinate?,
+    val radius: Float
 )

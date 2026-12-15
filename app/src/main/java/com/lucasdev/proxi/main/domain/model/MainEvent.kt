@@ -7,6 +7,7 @@ sealed class MainEvent {
     data class OnSelectSuggestionPlace(val id: String) : MainEvent()
 
     data class OnSelectPlaceInMap(val point: Point) : MainEvent()
+    data class OnChangeRadius(val value: Float) : MainEvent()
 
     data object OnClearMap : MainEvent()
 }

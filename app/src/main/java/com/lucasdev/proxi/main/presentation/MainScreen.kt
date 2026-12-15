@@ -27,9 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -70,7 +67,6 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel, navController: NavHostController) {
     val state by vm.state.collectAsState()
-    var radius by remember { mutableFloatStateOf(500f) }
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -153,7 +149,7 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel, navController: N
                 val point = Point.fromLngLat(lng, lat)
 
                 //Circle
-                RadiusCircle(point = point, radius = radius)
+                RadiusCircle(point = point, radius = state.radius)
 
                 // Map Icon
                 PointAnnotation(point = point) {
@@ -316,16 +312,22 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel, navController: N
         }
 
         //RangeCard
-        if (state.coordinateSelected != null) {
+        state.coordinateSelected?.let { coordinate ->
             RangeCard(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(paddingValues)
                     .padding(horizontal = 16.dp, vertical = 24.dp),
-                radius = radius,
-                onValueChange = { radius = it }, onCreateReminder = {
+                radius = state.radius,
+                onValueChange = { vm.onEvent(MainEvent.OnChangeRadius(it)) },
+                onCreateReminder = {
                     navController.navigate(
-                        CreateReminderRoute
+                        CreateReminderRoute(
+                            placeName = state.placeName,
+                            lat = coordinate.lat,
+                            lng = coordinate.lng,
+                            radius = state.radius
+                        )
                     )
                 }
             )

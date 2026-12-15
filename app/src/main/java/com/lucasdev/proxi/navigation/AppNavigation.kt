@@ -6,11 +6,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.lucasdev.proxi.auth.presentation.login.LoginScreen
 import com.lucasdev.proxi.auth.presentation.login.LoginViewModel
 import com.lucasdev.proxi.auth.presentation.register.RegisterScreen
 import com.lucasdev.proxi.auth.presentation.register.RegisterViewModel
 import com.lucasdev.proxi.create_reminder.presentation.CreateReminderScreen
+import com.lucasdev.proxi.create_reminder.presentation.CreateReminderViewModel
 import com.lucasdev.proxi.main.presentation.MainScreen
 import com.lucasdev.proxi.main.presentation.MainViewModel
 import com.lucasdev.proxi.splash.presentation.SplashScreen
@@ -39,8 +41,16 @@ fun AppNavigation(paddingValues: PaddingValues) {
             MainScreen(paddingValues, vm, navController)
         }
 
-        composable<CreateReminderRoute> {
-            CreateReminderScreen(paddingValues = paddingValues, navController = navController)
+        composable<CreateReminderRoute> { backStackEntry ->
+            val createReminder: CreateReminderRoute = backStackEntry.toRoute()
+            val vm = hiltViewModel<CreateReminderViewModel>()
+            CreateReminderScreen(
+                paddingValues = paddingValues,
+                navController = navController,
+                vm = vm,
+                placeName = createReminder.placeName,
+                radius = createReminder.radius
+            )
         }
     }
 }

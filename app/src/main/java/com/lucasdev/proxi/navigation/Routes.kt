@@ -15,4 +15,9 @@ object RegisterRoute
 object MainRoute
 
 @Serializable
-object CreateReminderRoute
+data class CreateReminderRoute(
+    val placeName: String?,
+    val radius: Float,
+    val lat: Double,
+    val lng: Double
+)
