@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.lucasdev.proxi.R
 import com.lucasdev.proxi.core.domain.model.UiState
 import com.lucasdev.proxi.core.presentation.components.CustomTextField
@@ -51,6 +52,7 @@ import com.lucasdev.proxi.main.domain.model.MainEvent
 import com.lucasdev.proxi.main.domain.model.SuggestionsResult
 import com.lucasdev.proxi.main.presentation.components.RadiusCircle
 import com.lucasdev.proxi.main.presentation.components.RangeCard
+import com.lucasdev.proxi.navigation.CreateReminderRoute
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.dsl.cameraOptions
@@ -66,7 +68,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(MapboxExperimental::class)
 @Composable
-fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
+fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel, navController: NavHostController) {
     val state by vm.state.collectAsState()
     var radius by remember { mutableFloatStateOf(500f) }
 
@@ -321,7 +323,11 @@ fun MainScreen(paddingValues: PaddingValues, vm: MainViewModel) {
                     .padding(paddingValues)
                     .padding(horizontal = 16.dp, vertical = 24.dp),
                 radius = radius,
-                onValueChange = { radius = it }
+                onValueChange = { radius = it }, onCreateReminder = {
+                    navController.navigate(
+                        CreateReminderRoute
+                    )
+                }
             )
 
         }

@@ -13,3 +13,6 @@ object RegisterRoute
 
 @Serializable
 object MainRoute
+
+@Serializable
+object CreateReminderRoute

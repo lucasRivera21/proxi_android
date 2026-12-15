@@ -27,7 +27,12 @@ import kotlin.math.roundToInt
 
 
 @Composable
-fun RangeCard(modifier: Modifier, radius: Float, onValueChange: (Float) -> Unit) {
+fun RangeCard(
+    modifier: Modifier,
+    radius: Float,
+    onValueChange: (Float) -> Unit,
+    onCreateReminder: () -> Unit
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
@@ -98,6 +103,8 @@ fun RangeCard(modifier: Modifier, radius: Float, onValueChange: (Float) -> Unit)
         }
 
         //Bottom Space
-        CustomButton(text = "Nuevo recordatorio") { }
+        CustomButton(text = "Nuevo recordatorio") {
+            onCreateReminder()
+        }
     }
 }

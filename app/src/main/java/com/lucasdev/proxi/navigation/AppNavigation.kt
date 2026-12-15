@@ -10,6 +10,7 @@ import com.lucasdev.proxi.auth.presentation.login.LoginScreen
 import com.lucasdev.proxi.auth.presentation.login.LoginViewModel
 import com.lucasdev.proxi.auth.presentation.register.RegisterScreen
 import com.lucasdev.proxi.auth.presentation.register.RegisterViewModel
+import com.lucasdev.proxi.create_reminder.presentation.CreateReminderScreen
 import com.lucasdev.proxi.main.presentation.MainScreen
 import com.lucasdev.proxi.main.presentation.MainViewModel
 import com.lucasdev.proxi.splash.presentation.SplashScreen
@@ -35,7 +36,11 @@ fun AppNavigation(paddingValues: PaddingValues) {
 
         composable<MainRoute> {
             val vm = hiltViewModel<MainViewModel>()
-            MainScreen(paddingValues, vm)
+            MainScreen(paddingValues, vm, navController)
+        }
+
+        composable<CreateReminderRoute> {
+            CreateReminderScreen(paddingValues = paddingValues, navController = navController)
         }
     }
 }
