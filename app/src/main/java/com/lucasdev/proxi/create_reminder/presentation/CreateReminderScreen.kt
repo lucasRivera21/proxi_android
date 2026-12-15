@@ -63,7 +63,9 @@ fun CreateReminderScreen(
             onTitleChange = { vm.onEvent(CreateReminderEvent.OnChangeTitle(it)) },
             onDescriptionChange = { vm.onEvent(CreateReminderEvent.OnChangeDescription(it)) })
 
-        CustomButton(text = "Guardar recordatorio") { }
+        CustomButton(text = "Guardar recordatorio") {
+            vm.onEvent(CreateReminderEvent.OnCreateReminder)
+        }
     }
 }
 
@@ -139,7 +141,12 @@ private fun Body(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            CustomTextField(label = "Titulo", value = state.title) {
+            CustomTextField(
+                label = "Titulo",
+                value = state.title,
+                isError = !state.isTitleValid,
+                errorMessage = "El titulo no puede estar vacio"
+            ) {
                 onTitleChange(it)
             }
             CustomTextField(

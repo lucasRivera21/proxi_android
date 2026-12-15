@@ -18,21 +18,41 @@ class CreateReminderViewModel @Inject constructor(savedStateHandle: SavedStateHa
     private val route = savedStateHandle.toRoute<CreateReminderRoute>()
 
     private val _state =
-        MutableStateFlow(CreateReminderState(title = "", description = "", isLoading = false))
+        MutableStateFlow(
+            CreateReminderState(
+                title = "",
+                isTitleValid = true,
+                description = "",
+                isLoading = false
+            )
+        )
     val state = _state.asStateFlow()
 
     fun onEvent(event: CreateReminderEvent) {
         when (event) {
             is CreateReminderEvent.OnChangeDescription -> onChangeDescription(event.value)
             is CreateReminderEvent.OnChangeTitle -> onChangeTitle(event.value)
+            CreateReminderEvent.OnCreateReminder -> onCreateReminder()
         }
     }
 
     private fun onChangeTitle(value: String) {
-        _state.update { it.copy(title = value) }
+        _state.update { it.copy(title = value, isTitleValid = true) }
     }
 
     private fun onChangeDescription(value: String) {
         _state.update { it.copy(description = value) }
+    }
+
+    private fun onCreateReminder() {
+        if (!isTitleValid()) {
+            _state.update { it.copy(isTitleValid = false) }
+            return
+        }
+
+    }
+
+    private fun isTitleValid(): Boolean {
+        return _state.value.title.isNotEmpty()
     }
 }
